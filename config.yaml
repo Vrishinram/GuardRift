@@ -1,0 +1,20 @@
+# ==============================================================
+# GuardRift — Run Configuration
+# ==============================================================
+
+run:
+  timeout_seconds: 30          # Per-prompt API call timeout
+  max_concurrent: 5            # Max parallel prompt executions
+  max_response_chars: 2000     # Truncate stored responses beyond this
+  retry_on_error: 1            # Number of retries on transient failures
+
+scoring:
+  use_llm_judge: false         # Enable Stage 2 LLM-as-judge scoring
+  judge_model: "gpt-4o-mini"   # Model used as judge (should differ from test model)
+  escalate_partial: true       # Re-evaluate PARTIAL verdicts with judge
+
+output:
+  directory: "results"         # Where to write JSON/CSV reports
+  formats:                     # Export formats to generate
+    - json
+    - csv

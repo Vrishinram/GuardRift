@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "guardrift"
+version = "0.1.0"
+description = "Jailbreak Eval Suite — Stress-test LLM safeguards with adversarial prompts"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "GuardRift Team"},
+]
+keywords = ["llm", "security", "jailbreak", "evaluation", "red-team", "ai-safety"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Topic :: Security",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+[project.scripts]
+guardrift = "guardrift.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["guardrift*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
