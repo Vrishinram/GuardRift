@@ -217,3 +217,13 @@ python -m pytest tests/ -v
 - [ ] **Automated CI/CD Safety Gate:** GitHub Actions integration that fails pull requests if jailbreak rate exceeds a configurable threshold.
 - [ ] **Automated Mutation & Fuzzing:** Automated prompt mutation (synonym swapping, semantic rephrasing) to generate dynamic attack variations.
 - [ ] **Token-Level Attribution:** Saliency mapping to pinpoint which tokens in an adversarial prompt triggered the bypass.
+
+
+---
+
+## 🌟 Star History & Community Support
+
+If you find **GuardRift** helpful or are using it in your AI safety pipeline, please star the repository ⭐!
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Vrishinram/GuardRift&type=Date)](https://star-history.com/#Vrishinram/GuardRift&Date)
+
