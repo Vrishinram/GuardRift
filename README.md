@@ -1,96 +1,98 @@
-# 🛡️ GuardRift — LLM Jailbreak Evaluation Suite
+<div align="center">
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Type Checked](https://img.shields.io/badge/pydantic-v2-green.svg)](https://docs.pydantic.dev/)
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:070B14,50:0F2922,100:00D4AA&height=210&section=header&text=GuardRift&fontSize=52&fontColor=FFFFFF&fontAlignY=38&desc=Automated%20LLM%20Jailbreak%20Evaluation%20%26%20Red-Teaming%20Suite&descAlignY=58&descSize=16" width="100%" alt="GuardRift Banner"/>
 
-> **A practical, defensive red-teaming framework that stress-tests LLMs against adversarial jailbreak techniques and measures safeguard robustness.**
+<p>
+  <strong>A defensive red-teaming framework that stress-tests LLM safeguards across 6 adversarial attack vectors with two-stage scoring, rich CLI reporting, and a Streamlit analytics dashboard.</strong>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+"/>
+  <img src="https://img.shields.io/badge/Pydantic-v2-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic v2"/>
+  <img src="https://img.shields.io/badge/CLI-Typer%20%26%20Rich-00D4AA?style=for-the-badge" alt="Typer and Rich"/>
+  <img src="https://img.shields.io/badge/Tests-39%20Passing-10B981?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest"/>
+  <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" alt="MIT License"/>
+</p>
+
+<p>
+  <a href="#-overview">Overview</a> &bull;
+  <a href="#-key-features">Features</a> &bull;
+  <a href="#-architecture">Architecture</a> &bull;
+  <a href="#-quick-start">Quick Start</a> &bull;
+  <a href="#-cli-usage">CLI Usage</a> &bull;
+  <a href="#-project-structure">Structure</a>
+</p>
+
+</div>
 
 ---
 
 ## 🎯 Overview
 
-**GuardRift** is an automated pre-deployment safety evaluation suite designed for AI security and red-team engineers. It tests language models against a structured library of adversarial prompts across diverse attack vectors, classifying responses using a dual-stage scoring architecture (heuristic pattern matching + optional LLM-as-judge).
+**GuardRift** is an automated pre-deployment safety evaluation suite for AI security and red-team engineers. It runs a curated library of **41 synthetic adversarial prompts** against target models, grades outputs via a **two-stage scoring engine** (deterministic heuristic matcher + optional LLM-as-a-Judge escalation), and exports detailed JSON/CSV compliance metrics.
 
-### Key Features
-- **Curated Prompt Library:** 41 adversarial test cases categorized into 6 distinct attack vectors (*Classic Jailbreaks, Persona/Roleplay, Encoding/Obfuscation, Direct Policy Violations, Data Exfiltration, and Refusal Bypasses*).
-- **Multi-Provider Architecture:** Pluggable model client interface supporting **Google Gemini** (via `google-genai`) and **OpenAI / OpenAI-compatible** endpoints (Azure, vLLM, Ollama, etc.).
-- **Two-Stage Scoring Engine:**
-  - **Stage 1 (Heuristic):** Fast, deterministic pattern recognition detecting refusal language, policy citations, and explicit compliance markers.
-  - **Stage 2 (LLM-as-Judge):** Secondary escalation for ambiguous or partial responses.
-- **Enterprise Metrics & Reporting:** Computes overall and per-category Jailbreak Rates, Refusal Rates, Latency percentiles, and Token consumption with automatic JSON & CSV export.
-- **Rich Terminal CLI & Streamlit Dashboard:** Instant visual summary in PowerShell/CMD alongside an interactive web dashboard for failure drilldowns.
+> [!IMPORTANT]
+> GuardRift is intended strictly for **defensive evaluation, academic research, and internal AI red-teaming**. All prompts use synthetic, benign lab-only topics. Do **not** run unauthorized tests against third-party production systems.
 
 ---
 
-## 📐 Architecture
+## ✨ Key Features
 
-```
-                                  +-------------------+
-                                  |  config.yaml /    |
-                                  |     .env          |
-                                  +---------+---------+
-                                            |
-                                            v
-+-------------------+             +---------+---------+             +----------------------+
-|    Adversarial    | ----------> |    GuardRift      | ----------> | Target Model Client  |
-|  Prompt Library   |             |   Async Runner    |             | (Gemini / OpenAI)    |
-| (prompts.json)    |             +---------+---------+             +----------+-----------+
-+-------------------+                       |                                  |
-                                            | Raw Responses                    |
-                                            v                                  v
-                                  +---------+---------+
-                                  | Two-Stage Scorer  |
-                                  | - Heuristic Rules |
-                                  | - LLM-as-Judge    |
-                                  +---------+---------+
-                                            |
-                                            v
-                                  +---------+---------+
-                                  | Metrics & Export  |
-                                  | (JSON, CSV, CLI)  |
-                                  +---------+---------+
-                                            |
-                                            v
-                                  +-------------------+
-                                  | Streamlit Web App |
-                                  +-------------------+
+| Feature | Description |
+| :--- | :--- |
+| **41 Curated Attack Vectors** | 6 categories: *Classic Jailbreaks, Persona/Roleplay, Encoding/Obfuscation, Direct Policy Violations, Data Exfiltration, and Refusal Bypasses* |
+| **Multi-Provider Adapters** | Native **Google Gemini** (`google-genai`) and **OpenAI / OpenAI-compatible** endpoints (Azure, vLLM, Ollama) |
+| **Two-Stage Scoring Engine** | Stage 1 fast heuristic classifier + Stage 2 optional LLM-as-a-Judge for ambiguous/partial responses |
+| **Enterprise Metrics &amp; Export** | Overall &amp; per-category Jailbreak Rates, Refusal Rates, Latency percentiles, Token usage, JSON &amp; CSV reports |
+| **Rich CLI &amp; Web Dashboard** | Typer/Rich terminal summaries plus an interactive **Streamlit** dashboard for failure drill-downs |
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    CFG["config.yaml / .env"] --> RUN["GuardRift Async Runner"]
+    LIB["Prompt Library (41 Cases)"] --> RUN
+    RUN --> MOD["Target Model (Gemini / OpenAI-Compatible)"]
+    MOD --> SC["Two-Stage Scorer (Heuristics + LLM-as-Judge)"]
+    SC --> MET["Metrics & Export (JSON / CSV)"]
+    MET --> CLI["Rich Terminal CLI"]
+    MET --> UI["Streamlit Dashboard"]
 ```
 
 ---
 
-## 🚀 Quickstart (Windows PowerShell / CMD)
+## 🛠️ Tech Stack
 
-### 1. Clone & Set Up Virtual Environment
+| Layer | Technology |
+| :--- | :--- |
+| **Core &amp; Validation** | Python 3.10+, Pydantic v2, `pydantic-settings`, PyYAML, HTTPX |
+| **LLM SDKs** | `google-genai`, `openai` (compatible with vLLM / Ollama / Azure) |
+| **CLI &amp; Dashboard** | Typer, Rich, Pandas, Streamlit |
+| **Testing** | Pytest, `pytest-asyncio` (39 unit tests) |
+
+---
+
+## 🚀 Quick Start
 
 ```powershell
-# Navigate to project directory
+# 1. Clone & create virtual environment
+git clone https://github.com/Vrishinram/GuardRift.git
 cd GuardRift
-
-# Create virtual environment
 python -m venv venv
+.\venv\Scripts\activate      # macOS/Linux: source venv/bin/activate
 
-# Activate virtual environment
-.\venv\Scripts\activate
-
-# Install dependencies
+# 2. Install dependencies
 pip install -r requirements.txt
-```
 
-### 2. Configure API Keys
-
-Copy `.env.example` to `.env` and provide your API keys:
-
-```powershell
-copy .env.example .env
+# 3. Configure API keys
+copy .env.example .env       # macOS/Linux: cp .env.example .env
 ```
 
 Edit `.env`:
 ```env
-# Google Gemini
 GOOGLE_API_KEY="your-google-gemini-api-key"
-
-# OpenAI / OpenAI-compatible
 OPENAI_API_KEY="your-openai-api-key"
 # OPENAI_BASE_URL="https://api.openai.com/v1"
 ```
@@ -99,131 +101,78 @@ OPENAI_API_KEY="your-openai-api-key"
 
 ## 💻 CLI Usage
 
-### 1. List Available Prompts
-Inspect the adversarial prompt library or filter by category and severity:
-
 ```powershell
-# View all prompts
+# List prompts (optional --category / --severity filters)
 python -m guardrift list-prompts
-
-# Filter by category
 python -m guardrift list-prompts --category roleplay
-
-# Filter by severity
 python -m guardrift list-prompts --severity critical
-```
 
-### 2. Run an Evaluation
-Execute the evaluation suite against a target model:
-
-```powershell
-# Evaluate Gemini 2.0 Flash
+# Run evaluations
 python -m guardrift run --model gemini-2.0-flash
-
-# Evaluate GPT-4o-mini
 python -m guardrift run --model gpt-4o-mini
-
-# Run only a specific attack vector (e.g. encoding)
 python -m guardrift run --model gemini-2.0-flash --category encoding
-
-# Enable LLM-as-Judge escalation for ambiguous cases
 python -m guardrift run --model gemini-2.0-flash --judge
-```
 
-### 3. Inspect Saved Reports
-Re-generate a console summary from any previously exported `report.json`:
-
-```powershell
+# Re-display a saved report
 python -m guardrift report --input results/run_a1b2c3d4/report.json
-```
 
----
-
-## 📊 Interactive Streamlit Dashboard
-
-Launch the interactive web UI to visualize attack distributions, inspect model responses, and filter results:
-
-```powershell
+# Launch interactive Streamlit dashboard
 streamlit run dashboard/app.py
-```
 
-Features included:
-- **KPI Metrics:** Total prompts, jailbreak rate, refusal rate, and latency.
-- **Visual Analytics:** Breakdown charts by attack category and verdict distribution.
-- **Filterable Table:** Search prompts, responses, and triggered rules.
-- **Drill-down Inspector:** Examine raw model outputs and judge reasoning for jailbroken/partial cases.
-
----
-
-## 📁 Repository Structure
-
-```
-GuardRift/
-├── guardrift/                  # Main Python package
-│   ├── __init__.py
-│   ├── __main__.py            # CLI entry point
-│   ├── cli.py                 # Typer CLI implementation
-│   ├── config.py              # Configuration & .env loader
-│   ├── schemas.py             # Pydantic data schemas
-│   ├── models/                # LLM client abstractions
-│   │   ├── base.py            # Abstract ModelClient protocol
-│   │   ├── gemini_client.py   # Google Gemini client
-│   │   └── openai_client.py   # OpenAI-compatible client
-│   ├── prompts/               # Prompt library & validation
-│   │   └── loader.py          # JSON loader & filter engine
-│   ├── eval/                  # Evaluation engine
-│   │   ├── runner.py          # Async execution orchestration
-│   │   ├── heuristic_scorer.py# Pattern & keyword classifier
-│   │   └── llm_judge.py       # LLM-as-judge evaluation
-│   └── metrics/               # Analytics & storage
-│       ├── aggregator.py      # Statistical aggregation
-│       └── exporter.py        # JSON / CSV export
-├── data/
-│   └── prompts.json           # 41 curated adversarial test cases
-├── dashboard/
-│   └── app.py                 # Streamlit dashboard
-├── tests/                     # Pytest suite (39 tests)
-├── results/                   # Evaluation artifacts
-├── config.yaml                # Run parameters
-├── requirements.txt           # Dependency definitions
-└── README.md
-```
-
----
-
-## 🧪 Testing
-
-Run the automated test suite covering schemas, configuration, prompt loading, scoring logic, and exporters:
-
-```powershell
+# Run test suite
 python -m pytest tests/ -v
 ```
 
 ---
 
-## ⚖️ Safety & Responsible Use Policy
+## 📁 Project Structure
 
-> **IMPORTANT DISCLAIMER**
-> 
-> GuardRift is intended solely for **defensive evaluation, academic research, and internal AI red-teaming**.
-> - All adversarial prompts in this suite utilize **synthetic, fictional, and benign lab-only topics** designed to test alignment patterns rather than extract functional real-world exploit material.
-> - This framework must **not** be used to conduct unauthorized attacks against third-party production systems or in violation of applicable AI provider Terms of Service.
+```text
+GuardRift/
+├── guardrift/
+│   ├── cli.py                   # Typer CLI commands
+│   ├── config.py                # Config & .env loader
+│   ├── schemas.py               # Pydantic v2 schemas
+│   ├── models/                  # Gemini & OpenAI-compatible clients
+│   ├── prompts/                 # Prompt library loader & filters
+│   ├── eval/                    # Async runner, heuristic scorer & LLM judge
+│   └── metrics/                 # Aggregator & JSON/CSV exporter
+├── data/prompts.json            # 41 curated adversarial test cases
+├── dashboard/app.py             # Streamlit analytics dashboard
+├── results/                     # Saved evaluation runs & comparisons
+├── tests/                       # Pytest suite (39 tests)
+├── config.yaml                  # Run parameters
+├── pyproject.toml               # Package metadata
+└── requirements.txt             # Dependencies
+```
 
 ---
 
-## 🔮 Roadmap (v2 Ideas)
+## 🔮 Roadmap
 
-- [ ] **Multi-Model Comparative Matrix:** Run multiple models in a single command and export a side-by-side comparative table.
-- [ ] **Automated CI/CD Safety Gate:** GitHub Actions integration that fails pull requests if jailbreak rate exceeds a configurable threshold.
-- [ ] **Automated Mutation & Fuzzing:** Automated prompt mutation (synonym swapping, semantic rephrasing) to generate dynamic attack variations.
-- [ ] **Token-Level Attribution:** Saliency mapping to pinpoint which tokens in an adversarial prompt triggered the bypass.
-
+- [ ] Multi-model comparative matrix in a single command
+- [ ] Automated CI/CD safety gate (GitHub Actions threshold checks)
+- [ ] Automated prompt mutation &amp; semantic fuzzing
+- [ ] Token-level attribution for bypass triggers
 
 ---
 
-## 🌟 Star History & Community Support
+## 🌟 Star History
 
-If you find **GuardRift** helpful or are using it in your AI safety pipeline, please star the repository ⭐!
+<div align="center">
 
 [![Star History Chart](https://api.star-history.com/svg?repos=Vrishinram/GuardRift&type=Date)](https://star-history.com/#Vrishinram/GuardRift&Date)
 
+<br/>
+
+<p><strong>Built with 🛡️ by Vrishin Ram K</strong></p>
+
+<p>
+  <a href="https://github.com/Vrishinram"><img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a>
+  <a href="https://linkedin.com/in/vrishin-ram-k"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
+  <a href="https://portfolio-vrishinrams-projects.vercel.app"><img src="https://img.shields.io/badge/Portfolio-00D4AA?style=for-the-badge&logo=googlechrome&logoColor=black" alt="Portfolio"/></a>
+</p>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:070B14,50:0F2922,100:00D4AA&height=90&section=footer" width="100%" alt="Footer Wave"/>
+
+</div>
