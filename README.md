@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:070B14,50:0F2922,100:00D4AA&height=210&section=header&text=GuardRift&fontSize=52&fontColor=FFFFFF&fontAlignY=38&desc=Automated%20LLM%20Jailbreak%20Evaluation%20%26%20Red-Teaming%20Suite&descAlignY=58&descSize=16" width="100%" alt="GuardRift Banner"/>
+<img src="docs/banner.svg" width="100%" alt="GuardRift Banner"/>
 
 <p>
   <strong>A defensive red-teaming framework that stress-tests LLM safeguards across 6 adversarial attack vectors with two-stage scoring, rich CLI reporting, and a Streamlit analytics dashboard.</strong>
@@ -173,6 +173,6 @@ GuardRift/
   <a href="https://portfolio-vrishinrams-projects.vercel.app"><img src="https://img.shields.io/badge/Portfolio-00D4AA?style=for-the-badge&logo=googlechrome&logoColor=black" alt="Portfolio"/></a>
 </p>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:070B14,50:0F2922,100:00D4AA&height=90&section=footer" width="100%" alt="Footer Wave"/>
+<img src="docs/footer.svg" width="100%" alt="Footer Wave"/>
 
 </div>
